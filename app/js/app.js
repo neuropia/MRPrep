@@ -374,6 +374,7 @@
   }
 
   if (!window.mrprep && !window.showDirectoryPicker) $('#save-folder').textContent = '하나씩 받기';
+  if (window.mrprep) $('.dl-app').hidden = true; // 데스크톱 앱은 이미 설치됨
   bindSettings();
   render();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
