@@ -1,0 +1,82 @@
+{
+  "name": "mrprep",
+  "version": "1.0.0",
+  "description": "MR 파일의 깨진 한글 이름 복원, WAV/AIFF→MP3 변환, 제목 태그 입력을 한 번에",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "web": "npx -y http-server app -p 5178 -c-1",
+    "icons": "node build/make-icon.js",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "author": "MRPrep",
+  "license": "LGPL-3.0-or-later",
+  "devDependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "MRPrep",
+  "build": {
+    "appId": "app.mrprep.desktop",
+    "productName": "MRPrep",
+    "artifactName": "MRPrep-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "app/**/*",
+      "!app/__test/**",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MRPrep-Setup-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.music",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Audio",
+      "icon": "build/icon.png",
+      "maintainer": "MRPrep <mrprep@users.noreply.github.com>"
+    },
+    "portable": {
+      "artifactName": "MRPrep-${version}-portable.${ext}"
+    }
+  }
+}

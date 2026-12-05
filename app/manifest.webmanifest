@@ -1,0 +1,18 @@
+{
+  "name": "MRPrep",
+  "short_name": "MRPrep",
+  "description": "MR 파일의 깨진 한글 이름 복원, WAV→MP3 변환, 제목 태그 입력을 한 번에",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14171f",
+  "theme_color": "#14171f",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "file_handlers": [
+    { "action": "./", "accept": { "audio/wav": [".wav"], "audio/aiff": [".aif", ".aiff"], "audio/mpeg": [".mp3"], "application/zip": [".zip"] } }
+  ]
+}
