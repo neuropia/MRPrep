@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRPrep</title>
+<meta name="description" content="맥에서 받은 MR 파일의 깨진 한글 이름을 고치고, WAV를 MP3로 바꾸고, 제목 태그를 채웁니다.">
+<meta name="theme-color" content="#14171f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--accent)"/><path d="M15 33V17l9 8 9-8v16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>MRPrep</h1>
+      <p>맥에서 받은 MR의 깨진 한글 이름을 고치고, WAV·AIFF는 MP3로 바꾸고, 제목 태그를 채워 한 번에 저장합니다.</p>
+    </div>
+  </div>
+  <p class="privacy">파일은 이 컴퓨터 안에서만 처리돼요. 어디에도 올라가지 않아요.</p>
+</header>
+
+<main class="band work">
+  <section class="list" aria-label="곡 목록">
+    <div class="listhead">
+      <p id="sum"></p>
+      <button id="clear" type="button" class="ghost" hidden>모두 비우기</button>
+    </div>
+
+    <div class="drop">
+      <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="8" y="14" width="70" height="56" rx="8" class="d1"/><rect x="26" y="8" width="70" height="56" rx="8" class="d2"/><g class="d3"><rect x="42" y="2" width="70" height="56" rx="8"/><path d="M70 39V21l13 9z" fill="#fff"/></g></svg>
+      <div class="droptext">
+        <strong>MR 파일이나 폴더, ZIP을 여기에 끌어다 놓으세요</strong>
+        <span>WAV · AIFF · MP3 · M4A · FLAC · ZIP — 넣는 즉시 변환을 시작해요</span>
+      </div>
+      <div class="pickers">
+        <button type="button" onclick="document.getElementById('pick').click()">파일 고르기</button>
+        <button type="button" class="ghost" onclick="document.getElementById('pick-dir').click()">폴더 고르기</button>
+      </div>
+    </div>
+    <input id="pick" type="file" multiple hidden accept=".wav,.wave,.aif,.aiff,.aifc,.mp3,.m4a,.aac,.flac,.ogg,.opus,.caf,.zip,audio/*,application/zip,*/*">
+    <input id="pick-dir" type="file" webkitdirectory multiple hidden>
+
+    <ol id="queue"></ol>
+  </section>
+
+  <aside class="opts" aria-label="설정">
+    <h2>태그</h2>
+    <div class="field">
+      <label for="o-album">앨범 <small>콘티·예배 이름으로 묶기</small></label>
+      <div class="inline"><input id="o-album" placeholder="예: 2026.12.06 주일예배"><button id="sunday" type="button" class="ghost sm">다음 주일</button></div>
+    </div>
+    <div class="field"><label for="o-artist">아티스트</label><input id="o-artist" placeholder="예: 찬양팀 이름"></div>
+    <div class="two">
+      <div class="field"><label for="o-genre">장르</label><input id="o-genre"></div>
+      <div class="field"><label for="o-year">연도</label><input id="o-year" inputmode="numeric" maxlength="4"></div>
+    </div>
+    <div class="field"><label for="o-comment">메모 <small>키·템포 등</small></label><input id="o-comment" placeholder="선택"></div>
+
+    <h2>제목 만들기</h2>
+    <label class="check"><input id="o-stripNumber" type="checkbox"> 앞 번호 떼기 <small>“01. 주님의 마음” → “주님의 마음”</small></label>
+    <label class="check"><input id="o-underscore" type="checkbox"> 밑줄(_)을 띄어쓰기로</label>
+    <div class="field">
+      <label for="o-mr">MR 표기</label>
+      <select id="o-mr">
+        <option value="keep">파일 이름 그대로</option>
+        <option value="remove">MR 표기 지우기</option>
+        <option value="suffix">끝에 (MR)로 통일</option>
+      </select>
+    </div>
+
+    <h2>저장</h2>
+    <div class="field">
+      <label for="o-naming">파일 이름</label>
+      <select id="o-naming">
+        <option value="num">01. 제목.mp3 (목록 순서)</option>
+        <option value="title">제목.mp3</option>
+        <option value="orig">원래 이름.mp3 (한글만 복원)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="o-kbps">MP3 음질</label>
+      <select id="o-kbps">
+        <option value="320">320kbps · 최고 음질 (권장)</option>
+        <option value="256">256kbps</option>
+        <option value="192">192kbps · 용량 절약</option>
+      </select>
+    </div>
+    <label class="check"><input id="o-others" type="checkbox"> 악보 PDF 등 다른 파일도 이름만 고쳐서 함께 저장</label>
+  </aside>
+</main>
+
+<footer class="bar">
+  <span id="status" aria-live="polite"></span>
+  <div class="actions">
+    <button id="save-folder" type="button" class="ghost" disabled>폴더에 저장</button>
+    <button id="save-zip" type="button" disabled>ZIP으로 받기</button>
+  </div>
+</footer>
+
+<div id="toast" role="status"></div>
+<div class="dropveil" aria-hidden="true"><span>놓으면 바로 정리를 시작해요</span></div>
+
+<script src="vendor/lame.min.js"></script>
+<script src="js/names.js"></script>
+<script src="js/id3.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mp3.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

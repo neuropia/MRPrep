@@ -1,0 +1,70 @@
+# MRPrep 데스크톱 앱 빌드 (Windows · macOS · Linux)
+# - 수동 실행(Actions 탭 → "Build" → Run workflow) 또는 main 푸시: 결과물은 실행 페이지의 Artifacts에서 받기
+# - v로 시작하는 태그 푸시(예: v1.0.1): 빌드 후 GitHub Release에 설치 파일 자동 첨부
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: --win
+            name: windows
+          - os: macos-latest
+            target: --mac
+            name: macos
+          - os: ubuntu-latest
+            target: --linux
+            name: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npx electron-builder ${{ matrix.target }} --publish never
+        env:
+          # 코드 서명 인증서가 없으므로 서명 단계는 건너뜀
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MRPrep-${{ matrix.name }}
+          path: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.deb
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

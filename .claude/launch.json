@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "mrprep-web", "runtimeExecutable": "npx", "runtimeArgs": ["-y", "http-server", "app", "-p", "5178", "-c-1", "--silent"], "port": 5178 }
+  ]
+}

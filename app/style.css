@@ -1,0 +1,145 @@
+/*
+VOICE  차분하고 실무적인 작업 도구 — 예배 전날 밤에도 헷갈리지 않게
+IDEA   예배 콘티(큐시트): 번호가 크게 걸린 곡 목록이 곧 화면의 주인공
+PICTURE 끌어다 놓는 MR 파일 묶음 → 번호 붙은 콘티 목록, 진행 막대가 줄마다 차오름
+COLOUR 흰 바탕 + 먹색 띠 + 주홍 하나(진행·주요 버튼), 밤에는 같은 구성을 어둡게
+TYPE   시스템 한글 고딕(Pretendard/애플 SD 고딕 Neo/맑은 고딕), 번호는 굵은 고정폭 숫자
+LAYOUT 왼쪽 넓게 곡 목록, 오른쪽 좁게 설정, 아래 고정 저장 바 / 좁으면 위아래로
+*/
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #101318);
+  --panel: light-dark(#f4f5f7, #181c23);
+  --line: light-dark(#e3e5ea, #2a303a);
+  --ink: light-dark(#14171f, #eef0f4);
+  --soft: light-dark(#5d6472, #a2aab8);
+  --band: #14171f;
+  --accent: #ff4a1c;
+  --accent-soft: light-dark(#ffe9e2, #3a1d14);
+  --ok: light-dark(#127a4a, #5fd39a);
+  --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", system-ui, sans-serif;
+}
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--font); overflow-x: clip; min-height: 100vh; display: flex; flex-direction: column }
+.band { padding: clamp(20px, 3vw, 40px) max(4vw, 16px) }
+button, input, select { font: inherit; color: inherit }
+
+/* 머리 띠 */
+.top { background: var(--band); color: #f4f5f7; display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: end; justify-content: space-between; padding-block: 24px }
+.brand { display: flex; gap: 16px; align-items: center; max-width: 760px }
+.logo { width: 48px; height: 48px; flex: none }
+h1 { margin: 0; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800 }
+.brand p { margin: 6px 0 0; color: #b9bfcb; font-size: 15px; text-wrap: pretty }
+.privacy { margin: 0; color: #8d95a4; font-size: 13px }
+
+/* 작업 영역 */
+.work { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; align-items: start; max-width: 1320px; width: 100%; margin: 0 auto; padding-bottom: 120px }
+.listhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 8px }
+#sum { margin: 0; color: var(--soft); font-size: 15px }
+#sum b { color: var(--ink); font-size: 18px }
+#sum em { color: var(--accent); font-style: normal; font-weight: 700 }
+
+/* 끌어다 놓기 */
+.drop { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; padding: 22px 24px; border: 2px dashed var(--line); border-radius: 16px; background: var(--panel); transition: border-color .15s, background .15s }
+.has-items .drop { padding: 14px 18px }
+.has-items .drop svg { width: 72px }
+.drop svg { width: 120px; height: auto; flex: none }
+.drop .d1 { fill: light-dark(#d5d8df, #2f3541) }
+.drop .d2 { fill: light-dark(#a9aebb, #4a5262) }
+.drop .d3 { fill: var(--accent) }
+.droptext strong { display: block; font-size: 17px; line-height: 1.35 }
+.droptext span { color: var(--soft); font-size: 14px }
+.droptext { flex: 1 1 260px }
+.pickers { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; margin-left: auto }
+body.drag .drop { border-color: var(--accent); background: var(--accent-soft) }
+
+/* 버튼 */
+button { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; white-space: nowrap }
+button.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line) }
+button.ghost:hover:not(:disabled) { box-shadow: inset 0 0 0 1.5px var(--soft) }
+button.sm { min-height: 40px; padding: 0 12px; font-size: 14px }
+button:disabled { opacity: .4; cursor: not-allowed }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+/* 곡 목록 = 콘티 */
+#queue { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px }
+.row { position: relative; display: grid; grid-template-columns: 56px 40px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 12px 14px 14px 8px; border-radius: 14px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden }
+.row .prog { position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p, 0) * 100%); background: var(--accent); transition: width .2s }
+.row.s-ready .prog { background: var(--ok); opacity: .55 }
+.num { font-size: 30px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; color: var(--ink) }
+.k-rename .num, .skip .num { color: var(--line) }
+.play { width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 50%; background: var(--panel); display: grid; place-items: center }
+.play svg { width: 14px; height: 14px; fill: var(--ink) }
+.play.on { background: var(--accent) }
+.play.on svg { fill: #fff }
+.title { width: 100%; font-size: 18px; font-weight: 700; padding: 6px 10px; margin-left: -10px; border: 1.5px solid transparent; border-radius: 8px; background: transparent }
+.title:hover:not(:disabled) { border-color: var(--line) }
+.title:focus { border-color: var(--accent); outline: none; background: var(--bg) }
+.title:disabled { font-weight: 500; font-size: 15px; color: var(--soft) }
+.k-rename .title { display: none }
+.meta, .out { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; font-size: 13px; color: var(--soft) }
+.from { overflow-wrap: anywhere }
+.k-rename .from { font-size: 15px; color: var(--ink) }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent) }
+.badge[hidden] { display: none }
+.out { color: var(--ink); overflow-wrap: anywhere }
+.out span { color: var(--soft) }
+.s-error .info { color: var(--accent); font-weight: 600 }
+.side { display: flex; flex-direction: column; align-items: end; gap: 6px }
+.state { font-size: 13px; font-weight: 700; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap }
+.s-work .state { color: var(--accent) }
+.s-ready .state { color: var(--ok) }
+.s-error .state { color: var(--accent) }
+.tools { display: flex; gap: 2px }
+.tools button { min-height: 36px; width: 36px; padding: 0; background: transparent; color: var(--soft); font-size: 13px; border-radius: 8px }
+.tools button:hover:not(:disabled) { background: var(--panel); color: var(--ink) }
+
+/* 설정 */
+.opts { position: sticky; top: 16px; background: var(--panel); border-radius: 16px; padding: 4px 20px 20px }
+.opts h2 { font-size: 13px; color: var(--soft); margin: 20px 0 8px; font-weight: 700 }
+.field { margin-bottom: 12px }
+.field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px }
+small { color: var(--soft); font-weight: 400; font-size: 13px }
+.opts input:not([type=checkbox]), .opts select { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--bg); font-size: 16px }
+.opts input:focus, .opts select:focus { border-color: var(--accent); outline: none }
+.inline { display: flex; gap: 6px }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 10px }
+.check { display: block; position: relative; padding: 10px 0 10px 32px; font-size: 15px; cursor: pointer; line-height: 1.4 }
+.check small { display: block }
+.check input { position: absolute; left: 0; top: 10px; width: 20px; height: 20px; accent-color: var(--accent); margin: 0 }
+
+/* 저장 바 */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px max(4vw, 16px) calc(12px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line); z-index: 5 }
+#status { font-size: 14px; color: var(--soft); font-weight: 600 }
+.actions { display: flex; gap: 8px }
+body.busy .actions button { pointer-events: none; opacity: .5 }
+
+#toast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--band); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 15px; max-width: min(560px, 92vw); transition: .25s; z-index: 9 }
+#toast.on { opacity: 1; transform: translate(-50%, 0) }
+
+.dropveil { position: fixed; inset: 0; display: none; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); border: 4px solid var(--accent); z-index: 20; pointer-events: none }
+.dropveil span { background: var(--accent); color: #fff; font-weight: 800; font-size: 20px; padding: 14px 24px; border-radius: 14px }
+body.drag .dropveil { display: grid }
+
+@media (max-width: 960px) {
+  .work { grid-template-columns: minmax(0, 1fr) }
+  .opts { position: static }
+}
+@media (max-width: 600px) {
+  .drop { flex-direction: column; text-align: center }
+  .droptext { flex: none }
+  .has-items .drop svg { display: none }
+  .pickers { margin: 0 }
+  .pickers { justify-content: center }
+  .row { grid-template-columns: 36px minmax(0, 1fr); padding-left: 6px }
+  .side { grid-column: 2; flex-direction: row; justify-content: space-between; align-items: center }
+  .num { font-size: 22px }
+  .play { display: none }
+  .actions button { padding: 0 12px }
+  #status { display: none }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
