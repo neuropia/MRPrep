@@ -1,6 +1,6 @@
 {
   "name": "mrprep",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MR 파일의 깨진 한글 이름 복원, WAV/AIFF→MP3 변환, 제목 태그 입력을 한 번에",
   "main": "electron/main.js",
   "scripts": {
