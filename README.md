@@ -23,7 +23,7 @@
 | **Windows** | `dist/`의 `MRPrep-Setup-1.0.0.exe`(설치형) 또는 `MRPrep-1.0.0-portable.exe`(설치 없이 실행) |
 | **macOS** | 맥에서 `npm run dist:mac`로 빌드 → `.dmg` |
 | **Linux** | `npm run dist:linux` → `.AppImage` / `.deb` |
-| **Web** | `app/` 폴더를 정적 호스팅(GitHub Pages, Netlify 등)에 그대로 올리기. Chrome·Edge에서는 주소창의 "설치" 버튼으로 앱처럼 설치할 수 있고, 오프라인에서도 열립니다(PWA). |
+| **Web** | **https://neuropia.github.io/MRPrep/** 에서 바로 사용. Chrome·Edge에서는 주소창의 "설치" 버튼으로 앱처럼 설치할 수 있고, 오프라인에서도 열립니다(PWA). `app/`이 바뀌어 main에 푸시되면 자동으로 다시 배포됩니다(`.github/workflows/pages.yml`). |
 
 화면에 파일, 폴더, ZIP을 끌어다 놓으면 바로 변환이 시작됩니다. 변환이 진행되는 동안 제목을 고치거나 ▲▼로 순서를 바꿀 수 있습니다. 변환을 다시 하지 않아도 태그와 파일 이름에 바로 반영됩니다. ▶ 버튼으로 원본을 미리 들어볼 수 있습니다.
 
