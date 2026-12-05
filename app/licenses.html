@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오픈소스 라이선스 · MRPrep</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+  .doc { max-width: 760px; margin: 0 auto; padding-bottom: 64px }
+  .doc h2 { font-size: 20px; margin: 32px 0 8px }
+  .doc p, .doc li { color: var(--ink) }
+  .doc a { color: var(--accent) }
+  .doc ul { padding-left: 20px }
+  .doc .muted { color: var(--soft); font-size: 14px }
+  summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center }
+  .back { display: inline-flex; align-items: center; min-height: 44px; color: #f4f5f7; text-decoration: none; font-weight: 700 }
+  pre { white-space: pre-wrap; font-size: 13px; background: var(--panel); padding: 16px; border-radius: 12px; overflow-x: auto }
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--accent)"/><path d="M15 33V17l9 8 9-8v16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>오픈소스 라이선스</h1></div>
+  </div>
+  <a class="back" href="index.html">← MRPrep으로 돌아가기</a>
+</header>
+
+<main class="band doc">
+  <h2>MRPrep</h2>
+  <p>MRPrep 코드는 MIT 라이선스로 배포됩니다. Copyright © 2026 Andrew Kim</p>
+  <pre id="mit">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+
+  <h2>lamejs — MP3 인코더 (GNU LGPL v3)</h2>
+  <p>MP3 변환에 LAME 기반의 lamejs를 사용합니다. 이 부분은 MIT가 아니라 GNU Lesser General Public License v3를 따릅니다.</p>
+  <ul>
+    <li>파일: <code>vendor/lame.min.js</code> — <code>@breezystack/lamejs</code> 1.2.7, 수정하지 않은 원본</li>
+    <li>저작권: lamejs © Alex Zhukov 및 기여자, LAME © The LAME Project 기여자</li>
+    <li>소스 코드: <a href="https://github.com/shijinyu/lamejs" target="_blank" rel="noopener">github.com/shijinyu/lamejs</a> (원본 <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">github.com/zhuker/lamejs</a>)</li>
+    <li>LAME 프로젝트: <a href="https://lame.sourceforge.io/" target="_blank" rel="noopener">lame.sourceforge.io</a></li>
+  </ul>
+  <p>라이선스 전문 (LGPL v3는 GPL v3에 추가 조항을 붙인 형태라 함께 제공합니다):</p>
+  <details data-src="vendor/LGPL-3.0.txt"><summary>GNU LGPL v3 전문</summary><pre>불러오는 중…</pre></details>
+  <details data-src="vendor/GPL-3.0.txt"><summary>GNU GPL v3 전문</summary><pre>불러오는 중…</pre></details>
+  <p class="muted">lamejs는 별도 파일로 불러 쓰므로 다른 버전으로 바꿔 쓸 수 있습니다. 데스크톱 앱에서는 설치 폴더의 <code>resources/app.asar.unpacked/app/vendor/lame.min.js</code>를 교체하면 됩니다.</p>
+
+  <h2>Electron · Chromium</h2>
+  <p class="muted">데스크톱 앱에 포함된 Electron(MIT)과 Chromium 구성 요소의 라이선스는 설치 폴더의 <code>LICENSE.electron.txt</code>, <code>LICENSES.chromium.html</code>에 있습니다.</p>
+</main>
+<script>
+{
+  for (const d of document.querySelectorAll("details[data-src]")) {
+    d.addEventListener("toggle", async () => {
+      const pre = d.querySelector("pre");
+      if (!d.open || pre.dataset.done) return;
+      try { pre.textContent = await (await fetch(d.dataset.src)).text(); pre.dataset.done = 1; }
+      catch { pre.textContent = "파일을 불러오지 못했어요: " + d.dataset.src; }
+    });
+  }
+}
+</script>
+</body>
+</html>

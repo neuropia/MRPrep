@@ -1,7 +1,7 @@
 /* 오프라인에서도 열리도록 앱 파일을 캐시 */
-const CACHE = 'mrprep-v2';
-const FILES = ['./', 'index.html', 'style.css', 'icon.svg', 'manifest.webmanifest', 'vendor/lame.min.js',
-  'js/names.js', 'js/id3.js', 'js/zip.js', 'js/audio.js', 'js/mp3.js', 'js/app.js'];
+const CACHE = 'mrprep-v4';
+const FILES = ['./', 'index.html', 'licenses.html', 'style.css', 'icon.svg', 'manifest.webmanifest', 'vendor/lame.min.js',
+  'js/names.js', 'js/id3.js', 'js/tags.js', 'js/zip.js', 'js/audio.js', 'js/mp3.js', 'js/app.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

@@ -11,8 +11,8 @@
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux"
   },
-  "author": "MRPrep",
-  "license": "LGPL-3.0-or-later",
+  "author": "Andrew Kim",
+  "license": "MIT",
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",
     "electron": "^45.6.1",
@@ -77,6 +77,19 @@
     },
     "portable": {
       "artifactName": "MRPrep-${version}-portable.${ext}"
-    }
+    },
+    "asarUnpack": [
+      "app/vendor/**"
+    ],
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      {
+        "from": "THIRD_PARTY_NOTICES.md",
+        "to": "THIRD_PARTY_NOTICES.md"
+      }
+    ]
   }
 }

@@ -1,7 +1,7 @@
 /* MRPrep — 화면 로직 */
 {
   'use strict';
-  const { Names, ID3, Zip, AudioDec, MP3 } = window;
+  const { Names, ID3, Tags, Zip, AudioDec, MP3 } = window;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pad = (n, w) => String(n).padStart(w, '0');
@@ -9,8 +9,8 @@
   const fmtSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB');
 
   /* ---------- 설정 (이 브라우저에만 기억) ---------- */
-  const FIELDS = ['artist', 'album', 'genre', 'year', 'comment', 'kbps', 'naming', 'mr', 'stripNumber', 'underscore', 'others'];
-  const DEFAULTS = { artist: '', album: '', genre: 'CCM', year: String(new Date().getFullYear()), comment: '', kbps: '320', naming: 'num', mr: 'keep', stripNumber: true, underscore: true, others: true };
+  const FIELDS = ['titleSource', 'artist', 'album', 'genre', 'year', 'comment', 'kbps', 'naming', 'mr', 'stripNumber', 'underscore', 'others'];
+  const DEFAULTS = { titleSource: 'tag', artist: '', album: '', genre: '', year: '', comment: '', kbps: '320', naming: 'num', mr: 'keep', stripNumber: true, underscore: true, others: true };
   const opt = { ...DEFAULTS };
   try { Object.assign(opt, JSON.parse(localStorage.getItem('mrprep.opt') || '{}')); } catch { /* 저장소 없음 */ }
   function bindSettings() {
@@ -21,7 +21,7 @@
       el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', () => {
         opt[k] = el.type === 'checkbox' ? el.checked : el.value;
         try { localStorage.setItem('mrprep.opt', JSON.stringify(opt)); } catch { /* */ }
-        if (['mr', 'stripNumber', 'underscore'].includes(k)) items.forEach((it) => { if (!it.titleEdited) it.title = autoTitle(it); });
+        if (['mr', 'stripNumber', 'underscore', 'titleSource'].includes(k)) items.forEach((it) => { if (!it.titleEdited) it.title = autoTitle(it); });
         if (k === 'kbps') items.forEach((it) => { if (it.kind === 'convert' && it.state !== 'error') { it.state = 'wait'; it.frames = null; } });
         render(); if (k === 'kbps') pump();
       });
@@ -37,7 +37,8 @@
   /* ---------- 대기열 ---------- */
   /** item: {id, path, src:Blob, kind:'convert'|'retag'|'rename', title, titleEdited, state, progress, frames, info, error} */
   let items = [], nextId = 1, running = 0;
-  const autoTitle = (it) => Names.titleFrom(Names.splitName(it.path).stem, opt);
+  // 제목: 기존 태그(한글 복원된 것) 우선, 없으면 파일 이름에서
+  const autoTitle = (it) => Names.titleFrom(opt.titleSource === 'tag' && it.tags && it.tags.title ? it.tags.title : Names.splitName(it.path).stem, opt);
 
   async function addEntries(entries) {
     const added = [];
@@ -57,13 +58,10 @@
       const { ext } = Names.splitName(path);
       const kind = ext === 'mp3' ? 'retag' : Names.isAudio(path) ? 'convert' : 'rename';
       const it = { id: nextId++, path, src: blob, kind, fixed: !!fixed || Names.isDecomposed(path), state: kind === 'convert' ? 'wait' : 'ready', progress: 0, info: '', fromZip };
-      if (kind === 'retag') {
-        try {
-          const head = new Uint8Array(await blob.slice(0, 262144).arrayBuffer());
-          const t = ID3.read(head);
-          it.oldTags = t;
-          it.info = `MP3 · ${fmtSize(blob.size)}${t.title ? ' · 기존 제목 있음' : ' · 제목 없음'}`;
-        } catch { /* */ }
+      if (kind !== 'rename') {
+        it.tags = await Tags.readBlob(blob, ext);
+        it.tagFixed = it.tags.repaired.length > 0;
+        if (kind === 'retag') it.info = `MP3 · ${fmtSize(blob.size)}`;
       }
       it.title = autoTitle(it);
       items.push(it);
@@ -133,7 +131,10 @@
     const it = o.it;
     if (it.kind === 'rename') return new Uint8Array(await it.src.arrayBuffer());
     const frames = it.kind === 'convert' ? it.frames : ID3.strip(new Uint8Array(await it.src.arrayBuffer()));
-    const tag = ID3.build({ title: o.title, artist: opt.artist, album: opt.album, track: o.track, total: o.total, year: opt.year, genre: opt.genre, comment: opt.comment });
+    // 설정 칸이 비어 있으면 파일에 원래 있던 값(한글 복원된 것)을 그대로 씀
+    const t = it.tags || {};
+    const pick = (k) => (String(opt[k] || '').trim() || t[k] || '');
+    const tag = ID3.build({ title: o.title, artist: pick('artist'), album: pick('album'), track: o.track, total: o.total, year: pick('year'), genre: pick('genre'), comment: pick('comment') });
     return ID3.concat([tag, frames]);
   }
 
@@ -218,7 +219,8 @@
           <button class="play" type="button" aria-label="미리 듣기"><svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg></button>
           <div class="main">
             <input class="title" aria-label="제목" spellcheck="false">
-            <div class="meta"><span class="from"></span><span class="badge fix">한글 복원</span><span class="info"></span></div>
+            <div class="meta"><span class="from"></span><span class="badge fix">이름 복원</span><span class="badge tfix">태그 복원</span><span class="info"></span></div>
+            <div class="tagnote"></div>
             <div class="out"></div>
           </div>
           <div class="side">
@@ -243,6 +245,8 @@
       row.querySelector('.play').hidden = it.kind === 'rename';
       row.querySelector('.from').textContent = (it.fromZip ? it.fromZip + ' › ' : '') + Names.nfc(it.path);
       row.querySelector('.fix').hidden = !it.fixed;
+      row.querySelector('.tfix').hidden = !it.tagFixed;
+      row.querySelector('.tagnote').innerHTML = tagNote(it);
       row.querySelector('.info').textContent = it.state === 'error' ? it.error : it.kind === 'rename' ? `기타 파일 · ${fmtSize(it.src.size)} · 이름만 정리` : it.info;
       row.querySelector('.out').innerHTML = o ? `<span>저장 이름</span> ${esc(o.name)}` : '<span>저장 안 함</span>';
       row.querySelector('.state').textContent = it.state === 'work' ? `${Math.round(it.progress * 100)}%` : STATE[it.state];
@@ -256,14 +260,27 @@
     const audio = items.filter((i) => i.kind !== 'rename');
     const done = outs.filter((o) => o.it.state === 'ready').length;
     const fixed = items.filter((i) => i.fixed).length;
+    const tfixed = items.filter((i) => i.tagFixed).length;
     const working = items.some((i) => i.state === 'wait' || i.state === 'work');
     const errs = items.filter((i) => i.state === 'error').length;
     $('#sum').innerHTML = items.length
-      ? `<b>${audio.length}곡</b>${items.length > audio.length ? ` · 기타 ${items.length - audio.length}` : ''} · 한글 복원 ${fixed} · 변환 ${items.filter((i) => i.kind === 'convert').length} · 태그만 ${items.filter((i) => i.kind === 'retag').length}${errs ? ` · <em>오류 ${errs}</em>` : ''}`
+      ? `<b>${audio.length}곡</b>${items.length > audio.length ? ` · 기타 ${items.length - audio.length}` : ''} · 이름 복원 ${fixed} · 태그 복원 ${tfixed} · 변환 ${items.filter((i) => i.kind === 'convert').length} · 태그만 ${items.filter((i) => i.kind === 'retag').length}${errs ? ` · <em>오류 ${errs}</em>` : ''}`
       : '파일을 넣으면 바로 변환을 시작해요';
     $('#save-folder').disabled = $('#save-zip').disabled = !done;
     $('#status').textContent = working ? `변환 중… ${done}/${outs.length}` : done ? `${done}개 저장 준비 완료` : '';
     $('#clear').hidden = !items.length;
+  }
+
+  const LABEL = { title: '제목', artist: '아티스트', album: '앨범', genre: '장르', comment: '메모', year: '연도', track: '번호' };
+  const cut = (s, n = 28) => (s.length > n ? s.slice(0, n) + '…' : s);
+  function tagNote(it) {
+    const t = it.tags;
+    if (!t) return '';
+    if (t.repaired.length) {
+      return t.repaired.map((k) => `<span>${LABEL[k] || k}</span> ${t.before[k].normalize('NFC') === t[k] ? '<s>자모 분리</s>' : `<s>${esc(cut(t.before[k]))}</s>`} →${esc(cut(t[k]))}`).join('<br>');
+    }
+    const have = ['title', 'artist', 'album'].filter((k) => t[k]).map((k) => `${LABEL[k]} ${esc(cut(t[k], 20))}`);
+    return have.length ? `<span>기존 태그</span> ${have.join(' · ')}` : '';
   }
 
   function paintProgress(it) {

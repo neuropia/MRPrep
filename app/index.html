@@ -16,10 +16,10 @@
     <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--accent)"/><path d="M15 33V17l9 8 9-8v16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div>
       <h1>MRPrep</h1>
-      <p>맥에서 받은 MR의 깨진 한글 이름을 고치고, WAV·AIFF는 MP3로 바꾸고, 제목 태그를 채워 한 번에 저장합니다.</p>
+      <p>맥에서 받은 MR파일의 깨진 한글 이름과 태그를 고치고, WAV·AIFF는 MP3로 바꾸고, 제목 태그를 채워 한 번에 저장합니다.</p>
     </div>
   </div>
-  <p class="privacy">파일은 이 컴퓨터 안에서만 처리돼요. 어디에도 올라가지 않아요.</p>
+  <p class="privacy">파일은 이 컴퓨터 안에서만 처리돼요. 어디에도 올라가지 않아요.<br><a href="licenses.html">오픈소스 라이선스</a></p>
 </header>
 
 <main class="band work">
@@ -48,18 +48,26 @@
 
   <aside class="opts" aria-label="설정">
     <h2>태그</h2>
+    <p class="hint">비워 둔 칸은 파일에 원래 있던 값을 한글을 고쳐서 그대로 씁니다.</p>
     <div class="field">
       <label for="o-album">앨범 <small>콘티·예배 이름으로 묶기</small></label>
       <div class="inline"><input id="o-album" placeholder="예: 2026.12.06 주일예배"><button id="sunday" type="button" class="ghost sm">다음 주일</button></div>
     </div>
-    <div class="field"><label for="o-artist">아티스트</label><input id="o-artist" placeholder="예: 찬양팀 이름"></div>
+    <div class="field"><label for="o-artist">아티스트</label><input id="o-artist" placeholder="비우면 원래 값 유지"></div>
     <div class="two">
-      <div class="field"><label for="o-genre">장르</label><input id="o-genre"></div>
-      <div class="field"><label for="o-year">연도</label><input id="o-year" inputmode="numeric" maxlength="4"></div>
+      <div class="field"><label for="o-genre">장르</label><input id="o-genre" placeholder="예: CCM"></div>
+      <div class="field"><label for="o-year">연도</label><input id="o-year" inputmode="numeric" maxlength="4" placeholder="2026"></div>
     </div>
     <div class="field"><label for="o-comment">메모 <small>키·템포 등</small></label><input id="o-comment" placeholder="선택"></div>
 
     <h2>제목 만들기</h2>
+    <div class="field">
+      <label for="o-titleSource">제목 가져오기</label>
+      <select id="o-titleSource">
+        <option value="tag">기존 태그 제목 (없으면 파일 이름)</option>
+        <option value="name">항상 파일 이름에서</option>
+      </select>
+    </div>
     <label class="check"><input id="o-stripNumber" type="checkbox"> 앞 번호 떼기 <small>“01. 주님의 마음” → “주님의 마음”</small></label>
     <label class="check"><input id="o-underscore" type="checkbox"> 밑줄(_)을 띄어쓰기로</label>
     <div class="field">
@@ -106,6 +114,7 @@
 <script src="vendor/lame.min.js"></script>
 <script src="js/names.js"></script>
 <script src="js/id3.js"></script>
+<script src="js/tags.js"></script>
 <script src="js/zip.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/mp3.js"></script>
