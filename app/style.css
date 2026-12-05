@@ -157,4 +157,6 @@ body.drag .dropveil { display: grid }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 .privacy a { color: #b9bfcb; text-underline-offset: 3px }
 .privacy a:hover { color: #fff }
+.privacy .sep { margin: 0 10px; color: #5d6472 }
+.privacy .dl-app { display: inline-block }
 code { overflow-wrap: anywhere }
