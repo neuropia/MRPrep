@@ -86,7 +86,13 @@ button:disabled { opacity: .4; cursor: not-allowed }
 .k-rename .from { font-size: 15px; color: var(--ink) }
 .badge { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent) }
 .badge[hidden] { display: none }
+.badge.tfix { background: light-dark(#e4f3ec, #12301f); color: var(--ok) }
 .out { color: var(--ink); overflow-wrap: anywhere }
+.tagnote { font-size: 13px; color: var(--ink); overflow-wrap: anywhere; line-height: 1.45 }
+.tagnote:empty { display: none }
+.tagnote span { color: var(--soft) }
+.tagnote s { color: var(--soft); text-decoration-color: var(--accent) }
+.hint { margin: -4px 0 12px; font-size: 13px; color: var(--soft) }
 .out span { color: var(--soft) }
 .s-error .info { color: var(--accent); font-weight: 600 }
 .side { display: flex; flex-direction: column; align-items: end; gap: 6px }
@@ -143,3 +149,5 @@ body.drag .dropveil { display: grid }
   #status { display: none }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+.privacy a { color: #b9bfcb; text-underline-offset: 3px }
+.privacy a:hover { color: #fff }

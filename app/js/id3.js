@@ -69,42 +69,5 @@
     return bytes.subarray(s, Math.max(s, e));
   }
 
-  /** 기존 MP3에서 제목 등 읽기 (v2.3/v2.4 텍스트 프레임만) */
-  function read(bytes) {
-    const out = {};
-    if (!(bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33)) return out;
-    const ver = bytes[3];
-    const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
-    if (ver < 3 || (bytes[5] & 0x80)) return out; // v2.2, unsync 미지원
-    const dv = new DataView(bytes.buffer, bytes.byteOffset);
-    let p = 10 + ((bytes[5] & 0x40) ? 4 + dv.getUint32(10) : 0);
-    const end = Math.min(10 + size, bytes.length);
-    const map = { TIT2: 'title', TPE1: 'artist', TALB: 'album', TRCK: 'track', TCON: 'genre' };
-    while (p + 10 < end) {
-      const id = String.fromCharCode(bytes[p], bytes[p + 1], bytes[p + 2], bytes[p + 3]);
-      if (!/^[A-Z0-9]{4}$/.test(id)) break;
-      const fs = ver === 4
-        ? ((bytes[p + 4] & 0x7f) << 21) | ((bytes[p + 5] & 0x7f) << 14) | ((bytes[p + 6] & 0x7f) << 7) | (bytes[p + 7] & 0x7f)
-        : dv.getUint32(p + 4);
-      if (map[id] && fs > 1) {
-        const enc = bytes[p + 10];
-        const raw = bytes.subarray(p + 11, p + 10 + fs);
-        let txt = '';
-        try {
-          if (enc === 0) {
-            // Latin-1로 표기됐지만 실제로는 CP949인 경우가 흔함
-            try { txt = new TextDecoder('utf-8', { fatal: true }).decode(raw); }
-            catch { txt = new TextDecoder('euc-kr').decode(raw); }
-          } else if (enc === 1 || enc === 2) txt = new TextDecoder(enc === 2 ? 'utf-16be' : (raw[0] === 0xfe ? 'utf-16be' : 'utf-16le')).decode(raw);
-          else txt = new TextDecoder('utf-8').decode(raw);
-        } catch { /* ignore */ }
-        txt = txt.replace(/^﻿/, '').replace(/\u0000+$/, '').split('\u0000')[0].normalize('NFC').trim();
-        if (txt) out[map[id]] = txt;
-      }
-      p += 10 + fs;
-    }
-    return out;
-  }
-
-  g.ID3 = { build, strip, read, concat };
+  g.ID3 = { build, strip, concat };
 })(typeof self !== 'undefined' ? self : this);
