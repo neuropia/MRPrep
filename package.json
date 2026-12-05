@@ -11,7 +11,7 @@
     "dist:mac": "electron-builder --mac",
     "dist:linux": "electron-builder --linux"
   },
-  "author": "Andrew Kim",
+  "author": "neuropia",
   "license": "MIT",
   "devDependencies": {
     "@breezystack/lamejs": "^1.2.7",

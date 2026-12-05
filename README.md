@@ -1,5 +1,7 @@
 # MRPrep
 
+**▶ 웹에서 바로 쓰기: https://neuropia.github.io/MRPrep/** · [설치 파일 받기 (Windows · macOS · Linux)](https://github.com/neuropia/MRPrep/releases/latest)
+
 찬양팀 공연·예배 준비용 MR 정리 도구입니다. MR 파일을 넣으면 한 번에:
 
 1. **깨진 한글 파일 이름 복원**: macOS는 한글 파일 이름을 자모가 분리된 형태(NFD)로 저장합니다. 그래서 윈도우·리눅스에서는 `ㅈㅜㄴㅣㅁ`처럼 깨져 보이는데, 이를 정상 한글(NFC)로 고칩니다. 맥에서 압축한 ZIP(UTF-8 표시가 없는 경우)과 윈도우에서 압축한 ZIP(CP949)도 이름을 바르게 읽고, `__MACOSX`·`._파일`·`.DS_Store` 같은 찌꺼기 파일은 뺍니다.
