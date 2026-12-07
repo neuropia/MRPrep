@@ -53,10 +53,66 @@ jobs:
       - run: npm ci
 
       - name: Build
+        if: matrix.name != 'macos'
         run: npx electron-builder ${{ matrix.target }} --publish never
         env:
-          # 코드 서명 인증서가 없으므로 서명 단계는 건너뜀
+          # Windows·Linux는 코드 서명 인증서가 없으므로 서명 단계는 건너뜀
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      # macOS: 저장소 Secrets에 CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID가
+      # 있으면 Developer ID로 서명하고 Apple 공증까지 받습니다. 없으면 예전처럼 서명 없이 빌드합니다.
+      - name: Build (macOS)
+        if: matrix.name == 'macos'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$CSC_LINK" ]; then
+            echo "▶ Developer ID 서명"
+            # 임시 키체인을 직접 만들고 인증서를 넣는다 (electron-builder의 키체인 처리가 새 macOS에서 실패함)
+            KC="$RUNNER_TEMP/build.keychain-db"
+            KCPW="$(openssl rand -hex 16)"
+            # 붙여넣기 중 들어간 공백·줄바꿈 제거
+            printf '%s' "$CSC_LINK" | tr -d ' \r\n\t' | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            CSC_KEY_PASSWORD="$(printf '%s' "$CSC_KEY_PASSWORD" | tr -d '\r\n')"
+            security create-keychain -p "$KCPW" "$KC"
+            security set-keychain-settings -lut 21600 "$KC"
+            security unlock-keychain -p "$KCPW" "$KC"
+            if ! security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$CSC_KEY_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security; then
+              echo "❌ .p12를 열 수 없습니다: CSC_KEY_PASSWORD가 틀렸거나 CSC_LINK 값이 잘렸습니다"; exit 1
+            fi
+            rm -f "$RUNNER_TEMP/cert.p12"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPW" "$KC" > /dev/null
+            security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+            if ! security find-identity -v -p codesigning "$KC" | grep -q "Developer ID Application"; then
+              echo "❌ 'Developer ID Application' 인증서(개인 키 포함)가 .p12에 없습니다"; exit 1
+            fi
+            unset CSC_LINK CSC_KEY_PASSWORD   # 이미 키체인에 있으니 electron-builder가 자동으로 찾게 함
+            EXTRA=""
+            if [ -n "$APPLE_ID" ] && [ -n "$APPLE_APP_SPECIFIC_PASSWORD" ] && [ -n "$APPLE_TEAM_ID" ]; then
+              echo "▶ Apple 공증 포함"
+              EXTRA="-c.mac.notarize=true"
+            else
+              echo "⚠ 공증 정보(APPLE_ID 등)가 없어 서명만 합니다"
+            fi
+            npx electron-builder --mac --publish never $EXTRA
+          else
+            echo "▶ 인증서 없음 → 서명 없이 빌드"
+            unset CSC_LINK CSC_KEY_PASSWORD
+            CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --publish never
+          fi
+
+      - name: Check signature (macOS)
+        if: matrix.name == 'macos'
+        run: |
+          APP="dist/mac-universal/MRPrep.app"
+          codesign -dv "$APP" 2>&1 | grep -E "Signature|Authority|TeamIdentifier|flags" || true
+          lipo -archs "$APP/Contents/MacOS/MRPrep"
+          echo "--- Gatekeeper 평가 (공증된 경우 'accepted, source=Notarized Developer ID') ---"
+          spctl -a -vvv -t execute "$APP" 2>&1 || true
 
       - uses: actions/upload-artifact@v7
         with:
