@@ -9,7 +9,8 @@
     "icons": "node build/make-icon.js",
     "dist:win": "electron-builder --win",
     "dist:mac": "electron-builder --mac",
-    "dist:linux": "electron-builder --linux"
+    "dist:linux": "electron-builder --linux",
+    "version": "node scripts/sync-readme-version.js && git add README.md"
   },
   "author": "neuropia",
   "license": "MIT",

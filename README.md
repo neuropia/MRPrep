@@ -54,7 +54,12 @@ npm run dist:win   # Windows 설치 파일 → dist/
 `.github/workflows/build.yml`이 Windows(`.exe`)·macOS(`.dmg`, 인텔·애플실리콘 겸용)·Linux(`.AppImage`, `.deb`)를 각 OS의 서버에서 빌드합니다.
 
 - **main에 푸시하거나 Actions 탭에서 "Build" → Run workflow**: 실행이 끝나면 그 실행 페이지 아래 **Artifacts**에서 `MRPrep-windows` / `MRPrep-macos` / `MRPrep-linux`를 받습니다.
-- **버전 태그 푸시** (`git tag v1.0.1` 후 `git push --tags`): 빌드가 끝나면 GitHub **Releases**에 설치 파일이 자동으로 올라갑니다. 팀원에게는 Releases 링크만 공유하면 됩니다.
+- **릴리스**: 아래 두 줄이면 됩니다. 빌드가 끝나면 GitHub **Releases**에 설치 파일이 자동으로 올라갑니다. 팀원에게는 Releases 링크만 공유하면 됩니다.
+  ```bash
+  npm version patch -m "Release %s"   # 1.0.1 → 1.0.2 (기능 추가는 minor, 큰 변경은 major)
+  git push --follow-tags              # main과 v1.0.2 태그를 함께 올림 → 릴리스 빌드 시작
+  ```
+  `npm version`은 package.json 버전을 올리고, README의 설치 파일 이름 버전도 새 버전으로 바꾼 뒤(`scripts/sync-readme-version.js`) 커밋과 태그를 한 번에 만듭니다.
 
 > 코드 서명이 없어서 맥에서는 처음 열 때 "확인되지 않은 개발자" 경고가 뜹니다. Finder에서 앱을 **우클릭 → 열기**로 한 번 열면 그다음부터는 바로 열립니다. 그래도 막히면 터미널에서 `xattr -cr "/Applications/MRPrep.app"`를 실행하세요. 윈도우는 SmartScreen에서 "추가 정보 → 실행"을 누르면 됩니다.
 
