@@ -59,7 +59,7 @@ npm run dist:win   # Windows 설치 파일 → dist/
   npm version patch -m "Release %s"   # 1.0.1 → 1.0.2 (기능 추가는 minor, 큰 변경은 major)
   git push --follow-tags              # main과 v1.0.2 태그를 함께 올림 → 릴리스 빌드 시작
   ```
-  `npm version`은 package.json 버전을 올리고, README의 설치 파일 이름 버전도 새 버전으로 바꾼 뒤(`scripts/sync-readme-version.js`) 커밋과 태그를 한 번에 만듭니다.
+  `npm version`은 package.json 버전을 올리고, README의 설치 파일 이름 버전도 새 버전으로 바꾼 뒤(`scripts/sync-readme-version.js`) 커밋과 태그를 한 번에 만듭니다. 태그와 package.json 버전이 다르면 빌드하지 않고 멈추니, 태그는 `git tag`로 직접 만들지 말고 `npm version`으로 만드세요.
 
 > 코드 서명이 없어서 맥에서는 처음 열 때 "확인되지 않은 개발자" 경고가 뜹니다. Finder에서 앱을 **우클릭 → 열기**로 한 번 열면 그다음부터는 바로 열립니다. 그래도 막히면 터미널에서 `xattr -cr "/Applications/MRPrep.app"`를 실행하세요. 윈도우는 SmartScreen에서 "추가 정보 → 실행"을 누르면 됩니다.
 
