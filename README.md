@@ -22,7 +22,7 @@
 
 | 환경 | 방법 |
 |---|---|
-| **Windows** | `dist/`의 `MRPrep-Setup-1.0.0.exe`(설치형) 또는 `MRPrep-1.0.0-portable.exe`(설치 없이 실행) |
+| **Windows** | `dist/`의 `MRPrep-Setup-1.0.1.exe`(설치형) 또는 `MRPrep-1.0.1-portable.exe`(설치 없이 실행) |
 | **macOS** | 맥에서 `npm run dist:mac`로 빌드 → `.dmg` |
 | **Linux** | `npm run dist:linux` → `.AppImage` / `.deb` |
 | **Web** | **https://neuropia.github.io/MRPrep/** 에서 바로 사용. Chrome·Edge에서는 주소창의 "설치" 버튼으로 앱처럼 설치할 수 있고, 오프라인에서도 열립니다(PWA). `app/`이 바뀌어 main에 푸시되면 자동으로 다시 배포됩니다(`.github/workflows/pages.yml`). |
