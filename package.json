@@ -48,7 +48,11 @@
           ]
         }
       ],
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "extraFiles": [
+        { "from": "LICENSE", "to": "LICENSE.txt" },
+        { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -70,7 +74,11 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
-      "notarize": false
+      "notarize": false,
+      "extraResources": [
+        { "from": "LICENSE", "to": "LICENSE.txt" },
+        { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+      ]
     },
     "linux": {
       "target": [
@@ -79,23 +87,17 @@
       ],
       "category": "Audio",
       "icon": "build/icon.png",
-      "maintainer": "MRPrep <mrprep@users.noreply.github.com>"
+      "maintainer": "MRPrep <mrprep@users.noreply.github.com>",
+      "extraFiles": [
+        { "from": "LICENSE", "to": "LICENSE.txt" },
+        { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+      ]
     },
     "portable": {
       "artifactName": "MRPrep-${version}-portable.${ext}"
     },
     "asarUnpack": [
       "app/vendor/**"
-    ],
-    "extraFiles": [
-      {
-        "from": "LICENSE",
-        "to": "LICENSE.txt"
-      },
-      {
-        "from": "THIRD_PARTY_NOTICES.md",
-        "to": "THIRD_PARTY_NOTICES.md"
-      }
     ]
   }
 }
