@@ -23,7 +23,7 @@
 | 환경 | 방법 |
 |---|---|
 | **Windows** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-Setup-1.0.1.exe`(설치형) 또는 `MRPrep-1.0.1-portable.exe`(설치 없이 실행)를 받습니다. 처음 실행할 때 SmartScreen 창이 뜨면 **추가 정보 → 실행**을 누릅니다. |
-| **macOS** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-1.0.1-mac-universal.dmg`(Intel·Apple Silicon 공용)를 받아 앱을 응용 프로그램 폴더로 끌어다 놓습니다. 처음 열 때 "확인되지 않은 개발자" 경고가 뜨면 Finder에서 **우클릭 → 열기**로 한 번 엽니다. |
+| **macOS** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-1.0.1-mac-universal.dmg`(Intel·Apple Silicon 공용)를 받아 앱을 응용 프로그램 폴더로 끌어다 놓습니다. Apple 서명·공증을 받은 앱이라 경고 없이 바로 열립니다. |
 | **Linux** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-1.0.1-linux-x86_64.AppImage`(실행 권한을 주고 바로 실행) 또는 `MRPrep-1.0.1-linux-amd64.deb`(Debian·Ubuntu 설치형)를 받습니다. |
 | **Web** | **https://neuropia.github.io/MRPrep/** 에서 바로 사용. Chrome·Edge에서는 주소창의 "설치" 버튼으로 앱처럼 설치할 수 있고, 오프라인에서도 열립니다(PWA). `app/`이 바뀌어 main에 푸시되면 자동으로 다시 배포됩니다(`.github/workflows/pages.yml`). |
 
@@ -61,7 +61,7 @@ npm run dist:win   # Windows 설치 파일 → dist/
   ```
   `npm version`은 package.json 버전을 올리고, README의 설치 파일 이름 버전도 새 버전으로 바꾼 뒤(`scripts/sync-readme-version.js`) 커밋과 태그를 한 번에 만듭니다. 태그와 package.json 버전이 다르면 빌드하지 않고 멈추니, 태그는 `git tag`로 직접 만들지 말고 `npm version`으로 만드세요.
 
-> 코드 서명이 없어서 맥에서는 처음 열 때 "확인되지 않은 개발자" 경고가 뜹니다. Finder에서 앱을 **우클릭 → 열기**로 한 번 열면 그다음부터는 바로 열립니다. 그래도 막히면 터미널에서 `xattr -cr "/Applications/MRPrep.app"`를 실행하세요. 윈도우는 SmartScreen에서 "추가 정보 → 실행"을 누르면 됩니다.
+> 맥 앱은 저장소 Secrets(`CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`)로 Developer ID 서명과 Apple 공증을 받습니다. Secrets가 없으면 서명 없이 빌드되고, 그 앱은 처음 열 때 "확인되지 않은 개발자" 경고가 뜹니다(Finder에서 **우클릭 → 열기**). 윈도우 설치 파일은 서명이 없어서 SmartScreen에서 "추가 정보 → 실행"을 눌러야 합니다.
 
 ### 구조
 
