@@ -22,9 +22,9 @@
 
 | 환경 | 방법 |
 |---|---|
-| **Windows** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-Setup-1.0.1.exe`(설치형) 또는 `MRPrep-1.0.1-portable.exe`(설치 없이 실행)를 받습니다. 처음 실행할 때 SmartScreen 창이 뜨면 **추가 정보 → 실행**을 누릅니다. |
-| **macOS** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-1.0.1-mac-universal.dmg`(Intel·Apple Silicon 공용)를 받아 앱을 응용 프로그램 폴더로 끌어다 놓습니다. Apple 서명·공증을 받은 앱이라 경고 없이 바로 열립니다. |
-| **Linux** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-1.0.1-linux-x86_64.AppImage`(실행 권한을 주고 바로 실행) 또는 `MRPrep-1.0.1-linux-amd64.deb`(Debian·Ubuntu 설치형)를 받습니다. |
+| **Windows** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-Setup-1.0.2.exe`(설치형) 또는 `MRPrep-1.0.2-portable.exe`(설치 없이 실행)를 받습니다. 처음 실행할 때 SmartScreen 창이 뜨면 **추가 정보 → 실행**을 누릅니다. |
+| **macOS** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-1.0.2-mac-universal.dmg`(Intel·Apple Silicon 공용)를 받아 앱을 응용 프로그램 폴더로 끌어다 놓습니다. Apple 서명·공증을 받은 앱이라 경고 없이 바로 열립니다. |
+| **Linux** | [릴리스](https://github.com/neuropia/MRPrep/releases/latest)에서 `MRPrep-1.0.2-linux-x86_64.AppImage`(실행 권한을 주고 바로 실행) 또는 `MRPrep-1.0.2-linux-amd64.deb`(Debian·Ubuntu 설치형)를 받습니다. |
 | **Web** | **https://neuropia.github.io/MRPrep/** 에서 바로 사용. Chrome·Edge에서는 주소창의 "설치" 버튼으로 앱처럼 설치할 수 있고, 오프라인에서도 열립니다(PWA). `app/`이 바뀌어 main에 푸시되면 자동으로 다시 배포됩니다(`.github/workflows/pages.yml`). |
 
 화면에 파일, 폴더, ZIP을 끌어다 놓으면 바로 변환이 시작됩니다. 변환이 진행되는 동안 제목을 고치거나 ▲▼로 순서를 바꿀 수 있습니다. 변환을 다시 하지 않아도 태그와 파일 이름에 바로 반영됩니다. ▶ 버튼으로 원본을 미리 들어볼 수 있습니다.

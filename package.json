@@ -1,6 +1,6 @@
 {
   "name": "mrprep",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "MR 파일의 깨진 한글 이름 복원, WAV/AIFF→MP3 변환, 제목 태그 입력을 한 번에",
   "main": "electron/main.js",
   "scripts": {
@@ -50,8 +50,14 @@
       ],
       "icon": "build/icon.png",
       "extraFiles": [
-        { "from": "LICENSE", "to": "LICENSE.txt" },
-        { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+        {
+          "from": "LICENSE",
+          "to": "LICENSE.txt"
+        },
+        {
+          "from": "THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
       ]
     },
     "nsis": {
@@ -76,8 +82,14 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": false,
       "extraResources": [
-        { "from": "LICENSE", "to": "LICENSE.txt" },
-        { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+        {
+          "from": "LICENSE",
+          "to": "LICENSE.txt"
+        },
+        {
+          "from": "THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
       ]
     },
     "linux": {
@@ -89,8 +101,14 @@
       "icon": "build/icon.png",
       "maintainer": "MRPrep <mrprep@users.noreply.github.com>",
       "extraFiles": [
-        { "from": "LICENSE", "to": "LICENSE.txt" },
-        { "from": "THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" }
+        {
+          "from": "LICENSE",
+          "to": "LICENSE.txt"
+        },
+        {
+          "from": "THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
       ]
     },
     "portable": {
